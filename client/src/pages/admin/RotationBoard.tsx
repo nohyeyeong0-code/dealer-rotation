@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useUsers, useSchedule, useUpdateSchedule, useWorkLogs } from "@/hooks/use-data";
-import { format, addMinutes, startOfDay, setHours, setMinutes, parseISO } from "date-fns";
+import { format, addMinutes, startOfDay, setHours, setMinutes } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Calendar as CalendarIcon, Clock, Save } from "lucide-react";
+import { Loader2, Calendar as CalendarIcon, Clock } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 const START_HOUR = 14; // 2 PM start
-const END_HOUR = 26; // 2 AM next day (effectively 02:00)
+const END_HOUR = 26; // 2 AM next day
 const INTERVAL_MIN = 20;
 
 const TABLE_OPTIONS = [
@@ -211,69 +211,6 @@ export default function RotationBoard() {
                         defaultValue={dealer.nextCheckIn ? format(new Date(dealer.nextCheckIn), "HH:mm") : ""}
                       />
                     </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      </Card>
-    </div>
-  );
-}
-                    <Clock className="h-4 w-4" />
-                    <span className="text-[10px] uppercase tracking-wider">Time Slot</span>
-                  </div>
-                </TableHead>
-                {dealers.map(dealer => (
-                  <TableHead key={dealer.id} className="min-w-[150px] text-center font-bold border-r border-slate-200 text-slate-700">
-                    {dealer.username}
-                  </TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {timeSlots.map((time) => {
-                const isCurrent = time === currentSlot;
-                return (
-                  <TableRow 
-                    key={time} 
-                    className={cn(
-                      "transition-colors border-b border-slate-100",
-                      isCurrent ? "bg-blue-50/80 ring-1 ring-blue-200 ring-inset" : "hover:bg-slate-50/50"
-                    )}
-                  >
-                    <TableCell className={cn(
-                      "sticky left-0 z-10 font-mono text-center border-r border-slate-200 font-bold transition-colors",
-                      isCurrent ? "bg-blue-100 text-blue-700" : "bg-slate-50 text-slate-500"
-                    )}>
-                      {time}
-                    </TableCell>
-                    {dealers.map(dealer => {
-                      const val = grid[time]?.[dealer.id] || "";
-                      return (
-                        <TableCell key={`${time}-${dealer.id}`} className="p-0 border-r border-slate-100 group">
-                          <Select
-                            value={val}
-                            onValueChange={(newVal) => handleCellChange(time, dealer.id, newVal)}
-                          >
-                            <SelectTrigger className={cn(
-                              "w-full h-12 border-none rounded-none bg-transparent hover:bg-white focus:ring-2 focus:ring-blue-400 focus:ring-inset transition-all text-center justify-center",
-                              val === "Break" || val === "Meal" ? "text-slate-400 italic" : "font-medium text-slate-700",
-                              isCurrent && "bg-transparent"
-                            )}>
-                              <SelectValue placeholder="-" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="-">-</SelectItem>
-                              {TABLE_OPTIONS.map(opt => (
-                                <SelectItem key={opt} value={opt}>{opt}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </TableCell>
-                      );
-                    })}
                   </TableRow>
                 );
               })}
