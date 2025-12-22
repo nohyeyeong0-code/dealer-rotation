@@ -1,10 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
 import { useUsers, useSchedule, useUpdateSchedule } from "@/hooks/use-data";
-import { format, addMinutes, startOfDay, setHours, setMinutes, isSameMinute } from "date-fns";
+import { format, addMinutes, startOfDay, setHours, setMinutes } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Loader2, Save, Calendar as CalendarIcon } from "lucide-react";
+import { Loader2, Save, Calendar as CalendarIcon, Clock } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -68,17 +68,9 @@ export default function RotationBoard() {
       }
     };
     setGrid(newGrid);
-    // Real-time sync requirement: trigger update immediately
     updateSchedule({
       date: dateStr,
       gridData: newGrid
-    });
-  };
-
-  const handleSave = () => {
-    updateSchedule({
-      date: dateStr,
-      gridData: grid
     });
   };
 
@@ -101,8 +93,11 @@ export default function RotationBoard() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-bold font-display">로테이션 보드</h2>
-          <p className="text-muted-foreground">딜러별 테이블 배정을 실시간으로 관리합니다.</p>
+          <h2 className="text-3xl font-bold font-display flex items-center gap-2">
+            로테이션 타임라인
+            {isSaving && <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />}
+          </h2>
+          <p className="text-muted-foreground">시간별 딜러 배정을 관리합니다 (실시간 동기화)</p>
         </div>
         
         <div className="flex items-center gap-2">
@@ -122,24 +117,22 @@ export default function RotationBoard() {
               />
             </PopoverContent>
           </Popover>
-          
-          <Button onClick={handleSave} disabled={isSaving} className="shadow-lg shadow-primary/20">
-            {isSaving ? <Loader2 className="animate-spin mr-2 w-4 h-4" /> : <Save className="mr-2 w-4 h-4" />}
-            수동 저장
-          </Button>
         </div>
       </div>
 
-      <Card className="border-border/50 shadow-xl overflow-hidden">
-        <div className="overflow-auto max-h-[calc(100vh-300px)]">
+      <Card className="border-border/50 shadow-xl overflow-hidden bg-white">
+        <div className="overflow-auto max-h-[calc(100vh-250px)]">
           <Table className="border-collapse">
-            <TableHeader className="sticky top-0 z-20 bg-muted/95 backdrop-blur shadow-sm">
-              <TableRow className="hover:bg-transparent border-b-2">
-                <TableHead className="sticky left-0 z-30 bg-muted/95 backdrop-blur-sm border-r border-border min-w-[100px] text-center font-bold">
-                  시간 / 딜러
+            <TableHeader className="sticky top-0 z-20 bg-slate-50 border-b-2 border-slate-200">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="sticky left-0 z-30 bg-slate-100 border-r border-slate-200 min-w-[120px] text-center font-bold text-slate-700">
+                  <div className="flex flex-col items-center gap-1">
+                    <Clock className="h-4 w-4" />
+                    <span className="text-[10px] uppercase tracking-wider">Time Slot</span>
+                  </div>
                 </TableHead>
                 {dealers.map(dealer => (
-                  <TableHead key={dealer.id} className="min-w-[140px] text-center font-bold border-r border-border">
+                  <TableHead key={dealer.id} className="min-w-[150px] text-center font-bold border-r border-slate-200 text-slate-700">
                     {dealer.username}
                   </TableHead>
                 ))}
@@ -152,27 +145,28 @@ export default function RotationBoard() {
                   <TableRow 
                     key={time} 
                     className={cn(
-                      "transition-colors border-b",
-                      isCurrent ? "bg-primary/5 hover:bg-primary/10" : "hover:bg-muted/30"
+                      "transition-colors border-b border-slate-100",
+                      isCurrent ? "bg-blue-50/80 ring-1 ring-blue-200 ring-inset" : "hover:bg-slate-50/50"
                     )}
                   >
                     <TableCell className={cn(
-                      "sticky left-0 z-10 font-mono text-center border-r border-border font-medium transition-colors",
-                      isCurrent ? "bg-primary/10 text-primary" : "bg-background/95 backdrop-blur text-muted-foreground"
+                      "sticky left-0 z-10 font-mono text-center border-r border-slate-200 font-bold transition-colors",
+                      isCurrent ? "bg-blue-100 text-blue-700" : "bg-slate-50 text-slate-500"
                     )}>
                       {time}
                     </TableCell>
                     {dealers.map(dealer => {
                       const val = grid[time]?.[dealer.id] || "";
                       return (
-                        <TableCell key={`${time}-${dealer.id}`} className="p-1 border-r border-border">
+                        <TableCell key={`${time}-${dealer.id}`} className="p-0 border-r border-slate-100 group">
                           <Select
                             value={val}
                             onValueChange={(newVal) => handleCellChange(time, dealer.id, newVal)}
                           >
                             <SelectTrigger className={cn(
-                              "w-full h-9 border-none bg-transparent hover:bg-white/50 focus:ring-1 focus:ring-primary/30 transition-all",
-                              val === "Break" || val === "Meal" ? "text-muted-foreground italic" : "font-medium"
+                              "w-full h-12 border-none rounded-none bg-transparent hover:bg-white focus:ring-2 focus:ring-blue-400 focus:ring-inset transition-all text-center justify-center",
+                              val === "Break" || val === "Meal" ? "text-slate-400 italic" : "font-medium text-slate-700",
+                              isCurrent && "bg-transparent"
                             )}>
                               <SelectValue placeholder="-" />
                             </SelectTrigger>
